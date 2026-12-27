@@ -1,0 +1,29 @@
+{
+  "id": "008",
+  "date": "2027-01-03",
+  "caption": "Fyller barnet 4 i år? Spara den här.\n\nFrån 4-årsdagen får ni ha högst 96 föräldradagar kvar, tillsammans. För tvillingar är gränsen 132. Dagar utöver det förfaller. Har ni 96 eller färre händer ingenting, och de går att använda tills barnet fyller 12 eller går ut femman.\n\nVill ni vara lediga före kalaset: säg till jobbet minst två månader innan, eller så snart ni kan.\n\nVi är ett fristående verktyg, inte Försäkringskassan.\n\nReklam för vår egen tjänst: räkna era föräldradagar på foraldradagar.se. Länk i bion.\n\n#föräldradagar #96dagar #fyraår #föräldrapenning #föräldrar",
+  "ai": false,
+  "type": "pictures",
+  "images": [
+    {
+      "file": "1.jpg",
+      "alt": "En tecknad mamma håller upp en checklista. Text: Fyller barnet 4 i år? Gör det här före kalaset. Räkna dagarna som är kvar. Fler än 96? Planera dem. Spara den här listan."
+    },
+    {
+      "file": "2.jpg",
+      "alt": "Text på krämvit botten: Från 4-årsdagen får ni spara högst 96 dagar. Tillsammans, för barnet. Tvillingar: 132 dagar."
+    },
+    {
+      "file": "3.jpg",
+      "alt": "Text på krämvit botten: Resten förfaller. Dagar över 96 som inte är uttagna försvinner från och med 4-årsdagen."
+    },
+    {
+      "file": "4.jpg",
+      "alt": "Checklista på krämvit botten. Text: Före kalaset: Logga in på Mina sidor. Skriv ner era dagar. Lägg in ledigheten. Säg till jobbet i tid."
+    },
+    {
+      "file": "5.jpg",
+      "alt": "Logotypen för foraldradagar.se, en grön ruta med två föräldrar och ett barn, på en skylt med texten Räkna före kalaset, foraldradagar.se, Länk i bion."
+    }
+  ]
+}

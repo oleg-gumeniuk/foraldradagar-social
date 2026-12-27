@@ -1,0 +1,29 @@
+{
+  "id": "015",
+  "date": "2027-01-10",
+  "caption": "SGI på tre bilder. Spara till ettårsdagen.\n\nÄr du helt ledig efter att barnet fyllt ett behöver du ta ut minst fem hela dagar föräldrapenning i veckan för att SGI:n ska vara skyddad. Jobbar du deltid eller studerar gäller andra villkor. De står i vår guide.\n\nVi är ett fristående verktyg, inte Försäkringskassan.\n\nHela genomgången finns på foraldradagar.se. Länk i bion.\n\n#SGI #ettår #föräldrapenning #föräldraledig #föräldradagar",
+  "ai": false,
+  "type": "pictures",
+  "images": [
+    {
+      "file": "1.jpg",
+      "alt": "En tecknad pappa med skägg håller upp en checklista. Text: Fyller barnet 1 i år? Tre saker om SGI. Vad SGI är. Vad som ändras. Vad du kan göra."
+    },
+    {
+      "file": "2.jpg",
+      "alt": "Text på krämvit botten: SGI är inkomsten din ersättning räknas på. Föräldrapenning, vab och sjukpenning."
+    },
+    {
+      "file": "3.jpg",
+      "alt": "Text på krämvit botten: Första året är den skyddad. Tills barnet fyller ett, även om du inte tar ut dagar varje vecka."
+    },
+    {
+      "file": "4.jpg",
+      "alt": "Text på krämvit botten: Efter ettårsdagen: fem dagar i veckan. Är du helt ledig behöver du ta ut minst fem hela dagar i veckan för att behålla skyddet."
+    },
+    {
+      "file": "5.jpg",
+      "alt": "Logotypen för foraldradagar.se, en grön ruta med två föräldrar och ett barn, på en skylt med texten Läs mer om SGI, foraldradagar.se, Länk i bion."
+    }
+  ]
+}

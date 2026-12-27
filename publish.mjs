@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Publishes today's queued post on Instagram through Meta's API. Safe to run twice: a post whose caption is already live is skipped.
+ * Publishes today's queued posts whose hour has come (post.hour, Swedish time, 19 if not given) on Instagram through Meta's API. Safe to run twice: a post whose caption is already live is skipped.
  *   IG_TOKEN=… MEDIA_BASE=https://… node publish.mjs <queue dir> [--dry-run | --check]
  * --check rehearses: right account, and Instagram accepts the files of every post still to come (FROM/TO=YYYY-MM-DD: only those). It never publishes.
  * IG_TOKEN is a secret: never print it, never write it to a file in the repo.
@@ -11,6 +11,7 @@ import { join } from "node:path";
 const { IG_TOKEN, MEDIA_BASE, IG_ACCOUNT = "foraldradagar.se", IG_API = "https://graph.facebook.com/v27.0", POLL_MS = "15000" } = process.env;
 const [queue] = process.argv.slice(2);
 const today = process.env.TODAY ?? new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" });
+const hour = Number(process.env.HOUR ?? new Date().toLocaleString("en-GB", { timeZone: "Europe/Stockholm", hour: "2-digit", hour12: false }));
 
 async function api(method, path, params = {}) {
   const body = new URLSearchParams(params);
@@ -72,9 +73,9 @@ if (process.argv.includes("--check")) {
   process.exit(0);
 }
 
-const due = queued.filter((p) => p.date === today);
+const due = queued.filter((p) => p.date === today && (p.hour ?? 19) <= hour).sort((a, b) => (a.hour ?? 19) - (b.hour ?? 19));
 if (!due.length) {
-  console.log(`Nothing queued for ${today}.`);
+  console.log(`Nothing due on ${today} at ${hour}:00.`);
   process.exit(0);
 }
 if (process.argv.includes("--dry-run")) {

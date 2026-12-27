@@ -9,18 +9,25 @@ on:
         description: Rehearse only, publish nothing
         type: boolean
         default: true
-concurrency: publish
+      from:
+        description: Rehearse posts from this date (YYYY-MM-DD)
+      to:
+        description: to this date
+concurrency:
+  group: ${{ inputs.check_only && 'rehearsal' || 'publish' }}
 permissions:
   contents: read
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node publish.mjs queue ${{ inputs.check_only && '--check' || '' }}
         env:
+          FROM: ${{ inputs.from }}
+          TO: ${{ inputs.to }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           MEDIA_BASE: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/queue

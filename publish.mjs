@@ -2,7 +2,7 @@
 /*
  * Publishes today's queued post on Instagram through Meta's API. Safe to run twice: a post whose caption is already live is skipped.
  *   IG_TOKEN=… MEDIA_BASE=https://… node publish.mjs <queue dir> [--dry-run | --check]
- * --check rehearses: right account, and Instagram accepts the files of every post still to come. It never publishes.
+ * --check rehearses: right account, and Instagram accepts the files of every post still to come (FROM/TO=YYYY-MM-DD: only those). It never publishes.
  * IG_TOKEN is a secret: never print it, never write it to a file in the repo.
  */
 import { readFileSync, readdirSync, existsSync } from "node:fs";
@@ -63,7 +63,8 @@ const queued = readdirSync(queue)
 if (process.argv.includes("--check")) {
   const ig = await account();
   console.log(`Token works for ${IG_ACCOUNT}: ${(await recent(ig)).length} recent posts readable.`);
-  for (const post of queued.filter((p) => p.date >= today)) {
+  const from = process.env.FROM || today, to = process.env.TO || "9999";
+  for (const post of queued.filter((p) => p.date >= from && p.date <= to).sort((a, b) => a.date.localeCompare(b.date))) {
     await prepare(ig, post);
     console.log(`${post.id} (${post.date}): files accepted.`);
   }

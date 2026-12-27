@@ -1,0 +1,29 @@
+{
+  "id": "078",
+  "date": "2027-03-14",
+  "caption": "En hel vinter på tre bilder. Spara den, och skicka den till någon som väntar barn.\n\nHar du missat något? Alla regler finns i våra guider, med källor.\n\nVi är ett fristående verktyg, inte Försäkringskassan.\n\nReklam för vår egen tjänst: räkna era föräldradagar på foraldradagar.se. Länk i bion.\n\n#föräldradagar #föräldrapenning #spara #föräldraledig #föräldrar",
+  "ai": false,
+  "type": "pictures",
+  "images": [
+    {
+      "file": "1.jpg",
+      "alt": "En tecknad mamma håller upp en checklista. Text: Allt Dagny har lärt oss. Åtta regler. Tre bilder. Spara och skicka."
+    },
+    {
+      "file": "2.jpg",
+      "alt": "Checklista på krämvit botten. Text: Dagarna: 480 per barn, 90 bara dina. En dubbeldag kostar två. Dagar går att dela på."
+    },
+    {
+      "file": "3.jpg",
+      "alt": "Checklista på krämvit botten. Text: Tiden: Sök inom 90 dagar. Vab: sök inom 30 dagar. Från 4 år: högst 96 sparade."
+    },
+    {
+      "file": "4.jpg",
+      "alt": "Checklista på krämvit botten. Text: Jobbet: Säg till två månader innan. Helt ledig efter 1 år: ta ut minst fem hela dagar i veckan."
+    },
+    {
+      "file": "5.jpg",
+      "alt": "Logotypen för foraldradagar.se, en grön ruta med två föräldrar och ett barn, på en skylt med texten Räkna era dagar, foraldradagar.se, Länk i bion."
+    }
+  ]
+}

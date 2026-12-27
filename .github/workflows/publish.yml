@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       check_only:
-        description: Only check the token, post nothing
+        description: Rehearse only, publish nothing
         type: boolean
         default: true
 concurrency: publish

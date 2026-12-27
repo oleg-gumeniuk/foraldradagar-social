@@ -2,7 +2,7 @@
 /*
  * Publishes today's queued post on Instagram through Meta's API. Safe to run twice: a post whose caption is already live is skipped.
  *   IG_TOKEN=… MEDIA_BASE=https://… node publish.mjs <queue dir> [--dry-run | --check]
- * --check only proves that the token reaches the right account. It never posts.
+ * --check rehearses: right account, and Instagram accepts the files of every post still to come. It never publishes.
  * IG_TOKEN is a secret: never print it, never write it to a file in the repo.
  */
 import { readFileSync, readdirSync, existsSync } from "node:fs";
@@ -32,33 +32,8 @@ async function account() {
 }
 const recent = async (ig) => (await api("GET", `${ig}/media`, { fields: "caption", limit: "25" })).data;
 
-if (process.argv.includes("--check")) {
-  const posts = await recent(await account());
-  console.log(`Token works for ${IG_ACCOUNT}: ${posts.length} recent posts readable. Nothing was posted.`);
-  process.exit(0);
-}
-
-const due = readdirSync(queue)
-  .filter((d) => existsSync(join(queue, d, "post.json")))
-  .map((d) => JSON.parse(readFileSync(join(queue, d, "post.json"), "utf8")))
-  .filter((p) => p.date === today);
-if (!due.length) {
-  console.log(`Nothing queued for ${today}.`);
-  process.exit(0);
-}
-if (process.argv.includes("--dry-run")) {
-  for (const p of due) console.log(`Would publish ${p.id} (${p.type}): ${p.caption.split("\n")[0]}`);
-  process.exit(0);
-}
-
-const ig = await account();
-const live = await recent(ig);
-
-for (const post of due) {
-  if (live.some((m) => m.caption?.trim() === post.caption.trim())) {
-    console.log(`${post.id} is already live, skipped.`);
-    continue;
-  }
+/** Uploads a post to a container that is ready to publish. Nothing is visible until media_publish; unused containers expire in 24 h. */
+async function prepare(ig, post) {
   const url = (f) => `${MEDIA_BASE}/${post.id}/${f}`;
   const container = (params) => api("POST", `${ig}/media`, params).then((r) => r.id);
   const top = { caption: post.caption, ...(post.ai && { is_ai_generated: "true" }) };
@@ -78,6 +53,43 @@ for (const post of due) {
     if (status_code !== "IN_PROGRESS" || n >= 40) throw new Error(`${post.id}: Instagram could not process the files (${status_code})`);
     await new Promise((r) => setTimeout(r, Number(POLL_MS)));
   }
+  return id;
+}
+
+const queued = readdirSync(queue)
+  .filter((d) => existsSync(join(queue, d, "post.json")))
+  .map((d) => JSON.parse(readFileSync(join(queue, d, "post.json"), "utf8")));
+
+if (process.argv.includes("--check")) {
+  const ig = await account();
+  console.log(`Token works for ${IG_ACCOUNT}: ${(await recent(ig)).length} recent posts readable.`);
+  for (const post of queued.filter((p) => p.date >= today)) {
+    await prepare(ig, post);
+    console.log(`${post.id} (${post.date}): files accepted.`);
+  }
+  console.log("Nothing was published.");
+  process.exit(0);
+}
+
+const due = queued.filter((p) => p.date === today);
+if (!due.length) {
+  console.log(`Nothing queued for ${today}.`);
+  process.exit(0);
+}
+if (process.argv.includes("--dry-run")) {
+  for (const p of due) console.log(`Would publish ${p.id} (${p.type}): ${p.caption.split("\n")[0]}`);
+  process.exit(0);
+}
+
+const ig = await account();
+const live = await recent(ig);
+
+for (const post of due) {
+  if (live.some((m) => m.caption?.trim() === post.caption.trim())) {
+    console.log(`${post.id} is already live, skipped.`);
+    continue;
+  }
+  const id = await prepare(ig, post);
   const { id: mediaId } = await api("POST", `${ig}/media_publish`, { creation_id: id });
   const { permalink } = await api("GET", mediaId, { fields: "permalink" });
   console.log(`${post.id} published: ${permalink}`);

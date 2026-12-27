@@ -1,0 +1,29 @@
+{
+  "id": "064",
+  "date": "2027-02-28",
+  "caption": "Sommaren börjar i en inkorg i mars.\n\nVill du vara föräldraledig i sommar ska du säga till jobbet minst två månader innan, eller så snart du kan. Kollektivavtalet kan ha andra tider, så fråga om du är osäker.\n\nSkicka till den andra föräldern.\n\nVi är ett fristående verktyg, inte Försäkringskassan.\n\nHela genomgången finns på foraldradagar.se. Länk i bion.\n\n#sommar #föräldraledig #semester #föräldradagar #jobb",
+  "ai": false,
+  "type": "pictures",
+  "images": [
+    {
+      "file": "1.jpg",
+      "alt": "En tecknad mamma håller upp en checklista. Text: Ledig i sommar? Säg till jobbet redan nu. Två månader innan. Skriv datumen. Spara svaret."
+    },
+    {
+      "file": "2.jpg",
+      "alt": "Text på krämvit botten: Säg till två månader innan. Eller så snart du kan. Ditt avtal kan säga något annat."
+    },
+    {
+      "file": "3.jpg",
+      "alt": "Checklista på krämvit botten. Text: Vill du vara ledig från: 1 juni: säg till 1 april. 1 juli: säg till 1 maj. 1 augusti: säg till 1 juni."
+    },
+    {
+      "file": "4.jpg",
+      "alt": "Checklista på krämvit botten. Text: Skriv till jobbet: Första och sista dagen. Hel eller del av dag. Be om en skriftlig bekräftelse."
+    },
+    {
+      "file": "5.jpg",
+      "alt": "Logotypen för foraldradagar.se, en grön ruta med två föräldrar och ett barn, på en skylt med texten Läs mer om ledigheten, foraldradagar.se, Länk i bion."
+    }
+  ]
+}

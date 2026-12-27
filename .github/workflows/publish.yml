@@ -4,6 +4,11 @@ on:
     - cron: "0 18 * * *"
     - cron: "40 18 * * *"
   workflow_dispatch:
+    inputs:
+      check_only:
+        description: Only check the token, post nothing
+        type: boolean
+        default: true
 concurrency: publish
 permissions:
   contents: read
@@ -15,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node publish.mjs queue
+      - run: node publish.mjs queue ${{ inputs.check_only && '--check' || '' }}
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           MEDIA_BASE: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/queue

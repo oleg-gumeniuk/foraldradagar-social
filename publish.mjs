@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 /*
  * Publishes today's queued post on Instagram through Meta's API. Safe to run twice: a post whose caption is already live is skipped.
- *   IG_TOKEN=… MEDIA_BASE=https://… node publish.mjs <queue dir> [--dry-run]
+ *   IG_TOKEN=… MEDIA_BASE=https://… node publish.mjs <queue dir> [--dry-run | --check]
+ * --check only proves that the token reaches the right account. It never posts.
  * IG_TOKEN is a secret: never print it, never write it to a file in the repo.
  */
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
-const { IG_TOKEN, MEDIA_BASE, IG_ACCOUNT = "foraldradagar.se", IG_API = "https://graph.instagram.com", POLL_MS = "15000" } = process.env;
+const { IG_TOKEN, MEDIA_BASE, IG_ACCOUNT = "foraldradagar.se", IG_API = "https://graph.facebook.com/v27.0", POLL_MS = "15000" } = process.env;
 const [queue] = process.argv.slice(2);
 const today = process.env.TODAY ?? new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" });
 
@@ -23,6 +24,20 @@ async function api(method, path, params = {}) {
   return json;
 }
 
+async function account() {
+  const { data } = await api("GET", "me/assigned_instagram_accounts", { fields: "id,username" });
+  const found = data.find((a) => a.username === IG_ACCOUNT);
+  if (!found) throw new Error(`token does not reach ${IG_ACCOUNT}`);
+  return found.id;
+}
+const recent = async (ig) => (await api("GET", `${ig}/media`, { fields: "caption", limit: "25" })).data;
+
+if (process.argv.includes("--check")) {
+  const posts = await recent(await account());
+  console.log(`Token works for ${IG_ACCOUNT}: ${posts.length} recent posts readable. Nothing was posted.`);
+  process.exit(0);
+}
+
 const due = readdirSync(queue)
   .filter((d) => existsSync(join(queue, d, "post.json")))
   .map((d) => JSON.parse(readFileSync(join(queue, d, "post.json"), "utf8")))
@@ -36,9 +51,8 @@ if (process.argv.includes("--dry-run")) {
   process.exit(0);
 }
 
-const me = await api("GET", "me", { fields: "user_id,username" });
-if (me.username !== IG_ACCOUNT) throw new Error(`token belongs to ${me.username}, expected ${IG_ACCOUNT}`);
-const live = (await api("GET", `${me.user_id}/media`, { fields: "caption", limit: "25" })).data;
+const ig = await account();
+const live = await recent(ig);
 
 for (const post of due) {
   if (live.some((m) => m.caption?.trim() === post.caption.trim())) {
@@ -46,7 +60,7 @@ for (const post of due) {
     continue;
   }
   const url = (f) => `${MEDIA_BASE}/${post.id}/${f}`;
-  const container = (params) => api("POST", `${me.user_id}/media`, params).then((r) => r.id);
+  const container = (params) => api("POST", `${ig}/media`, params).then((r) => r.id);
   const top = { caption: post.caption, ...(post.ai && { is_ai_generated: "true" }) };
   let id;
   if (post.type === "reel") {
@@ -64,7 +78,7 @@ for (const post of due) {
     if (status_code !== "IN_PROGRESS" || n >= 40) throw new Error(`${post.id}: Instagram could not process the files (${status_code})`);
     await new Promise((r) => setTimeout(r, Number(POLL_MS)));
   }
-  const { id: mediaId } = await api("POST", `${me.user_id}/media_publish`, { creation_id: id });
+  const { id: mediaId } = await api("POST", `${ig}/media_publish`, { creation_id: id });
   const { permalink } = await api("GET", mediaId, { fields: "permalink" });
   console.log(`${post.id} published: ${permalink}`);
 }

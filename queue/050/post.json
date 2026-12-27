@@ -1,0 +1,29 @@
+{
+  "id": "050",
+  "date": "2027-02-14",
+  "caption": "Det mest romantiska vi vet: en vanlig onsdag, båda hemma.\n\nDubbeldagar är när ni tar ut föräldrapenning för samma barn samma dag. Högst 60 dagar, tills barnet är 15 månader. Det går en dag från var och en, och de reserverade dagarna kan inte användas.\n\nVi är ett fristående verktyg, inte Försäkringskassan.\n\nHela genomgången finns på foraldradagar.se. Länk i bion.\n\n#allahjärtansdag #dubbeldagar #föräldraledig #föräldradagar #tillsammans",
+  "ai": false,
+  "type": "pictures",
+  "images": [
+    {
+      "file": "1.jpg",
+      "alt": "En tecknad mamma håller upp en checklista. Text: Alla hjärtans dag: vara hemma samtidigt. Högst 60 dubbeldagar. Tills barnet är 15 månader. En dag från var och en."
+    },
+    {
+      "file": "2.jpg",
+      "alt": "60 små dagrutor i ett block. Text: Högst 60 dagar ihop. Då är ni båda hemma med föräldrapenning för samma barn, samma dag."
+    },
+    {
+      "file": "3.jpg",
+      "alt": "1 dubbeldag är lika med 2 föräldradagar, ritat med en blå och en röd dagruta. Text: En dubbeldag kostar två. En från dig och en från mig."
+    },
+    {
+      "file": "4.jpg",
+      "alt": "Text på krämvit botten: Inte de reserverade. Dubbeldagar går att ta tills barnet är 15 månader, men inte med de 90 dagar som är reserverade för var och en."
+    },
+    {
+      "file": "5.jpg",
+      "alt": "Logotypen för foraldradagar.se, en grön ruta med två föräldrar och ett barn, på en skylt med texten Läs om dubbeldagar, foraldradagar.se, Länk i bion."
+    }
+  ]
+}

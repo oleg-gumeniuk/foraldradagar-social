@@ -1,0 +1,29 @@
+{
+  "id": "057",
+  "date": "2027-02-21",
+  "caption": "Tre åldrar att lägga på minnet.\n\n4 år: från födelsedagen får ni ha högst 96 föräldradagar kvar (132 för tvillingar).\n8 år: rätten att förkorta arbetstiden med upp till en fjärdedel gäller tills barnet fyller 8 eller har gått ut första skolåret, det som kommer sist.\n12 år: dagarna går att ta ut tills barnet fyller 12 eller går ut femman, det som kommer sist.\n\nVi är ett fristående verktyg, inte Försäkringskassan.\n\nHela genomgången finns på foraldradagar.se. Länk i bion.\n\n#föräldradagar #åldersgränser #föräldrapenning #skolbarn #föräldrar",
+  "ai": false,
+  "type": "pictures",
+  "images": [
+    {
+      "file": "1.jpg",
+      "alt": "En tecknad pappa med skägg håller upp en checklista. Text: 4, 8 och 12. Tre gränser att spara. 4 år: högst 96 dagar. 8 år: kortare arbetstid. 12 år: sista gränsen."
+    },
+    {
+      "file": "2.jpg",
+      "alt": "Stor siffra: 4. Text: Från 4 år: högst 96 dagar kvar. Resten förfaller."
+    },
+    {
+      "file": "3.jpg",
+      "alt": "Stor siffra: 8. Text: Till 8 år: kortare arbetstid. Rätt att gå ner upp till en fjärdedel, även utan föräldrapenning."
+    },
+    {
+      "file": "4.jpg",
+      "alt": "Stor siffra: 12. Text: Till 12 år: sista gränsen. Eller när barnet går ut femman, om det är senare."
+    },
+    {
+      "file": "5.jpg",
+      "alt": "Logotypen för foraldradagar.se, en grön ruta med två föräldrar och ett barn, på en skylt med texten Alla åldersgränser, foraldradagar.se, Länk i bion."
+    }
+  ]
+}

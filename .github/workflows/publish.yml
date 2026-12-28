@@ -33,3 +33,10 @@ jobs:
           TO: ${{ inputs.to }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           MEDIA_BASE: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/queue
+      - name: Facebook page
+        if: ${{ !cancelled() && vars.FB_PAGE != '' }}
+        run: node facebook.mjs queue ${{ inputs.check_only && '--check' || '' }}
+        env:
+          FB_PAGE: ${{ vars.FB_PAGE }}
+          FB_TOKEN: ${{ secrets.IG_TOKEN }}
+          MEDIA_BASE: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/queue

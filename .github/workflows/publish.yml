@@ -1,10 +1,7 @@
 name: Publish what is due
 on:
-  schedule: # UTC. 11:00 = 12:00 and 18:00 = 19:00 in Sweden in winter. The later run of each pair only catches a missed or failed first one.
-    - cron: "0 11 * * *"
-    - cron: "40 11 * * *"
-    - cron: "0 18 * * *"
-    - cron: "40 18 * * *"
+  schedule: # GitHub starts these late or not at all (28 Dec: 1 of 5 ran, 4 h late). So: many tries, and a run that comes early waits for the hour. A post that is already out is skipped.
+    - cron: "4,19,34,49 9-22 * * *"
   workflow_dispatch:
     inputs:
       check_only:
@@ -16,15 +13,25 @@ on:
       to:
         description: to this date
 concurrency:
-  group: ${{ inputs.check_only && 'rehearsal' || 'publish' }}
+  group: ${{ github.event_name == 'schedule' && 'publish' || inputs.check_only && 'rehearsal' || 'manual' }}
 permissions:
   contents: read
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 170
     steps:
+      - name: Wait for 12:00 or 19:00 if it is less than two hours away
+        if: github.event_name == 'schedule'
+        run: |
+          now=$(date +%s)
+          for h in 12 19; do
+            left=$(( $(TZ=Europe/Stockholm date -d "today $h:00" +%s) - now ))
+            if [ $left -gt 0 ] && [ $left -le 7200 ]; then echo "Waiting $left s for $h:00"; sleep $(( left + 5 )); fi
+          done
       - uses: actions/checkout@v4
+        with: { ref: main } # what is in the queue now, not when the run was planned
+      - run: echo "MEDIA_BASE=https://raw.githubusercontent.com/${{ github.repository }}/$(git rev-parse HEAD)/queue" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node publish.mjs queue ${{ inputs.check_only && '--check' || '' }}
@@ -32,11 +39,9 @@ jobs:
           FROM: ${{ inputs.from }}
           TO: ${{ inputs.to }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
-          MEDIA_BASE: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/queue
       - name: Facebook page
         if: ${{ !cancelled() && vars.FB_PAGE != '' }}
         run: node facebook.mjs queue ${{ inputs.check_only && '--check' || '' }}
         env:
           FB_PAGE: ${{ vars.FB_PAGE }}
           FB_TOKEN: ${{ secrets.IG_TOKEN }}
-          MEDIA_BASE: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/queue

@@ -59,7 +59,8 @@ async function prepare(ig, post) {
 
 const queued = readdirSync(queue)
   .filter((d) => existsSync(join(queue, d, "post.json")))
-  .map((d) => JSON.parse(readFileSync(join(queue, d, "post.json"), "utf8")));
+  .map((d) => JSON.parse(readFileSync(join(queue, d, "post.json"), "utf8")))
+  .filter((p) => p.only !== "facebook");
 
 if (process.argv.includes("--check")) {
   const ig = await account();

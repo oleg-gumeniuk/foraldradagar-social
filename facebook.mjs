@@ -1,20 +1,21 @@
 #!/usr/bin/env node
 /*
- * Publishes today's due Reels on our Facebook page. Runs after publish.mjs as its own step, so it can never stop an Instagram post.
+ * Publishes today's due posts on our Facebook page. Runs after publish.mjs as its own step, so it can never stop an Instagram post.
  *   FB_TOKEN=… FB_PAGE=<page id> MEDIA_BASE=https://… node facebook.mjs <queue dir> [--dry-run | --check]
- * --check proves that the key reaches the page and can read its Reels. It uploads and publishes nothing.
- * Picture posts are skipped: their last slide says "Länk i bion", which is wrong on Facebook.
+ * post.facebook is what differs from Instagram, where the ending says "Länk i bion": the video, or the last picture.
+ * --check proves that the key reaches the page and tells which of today's posts are already there. It uploads and publishes nothing.
  * FB_TOKEN is a secret: never print it, never write it to a file in the repo.
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+const facebookLink = (link) => link.replace("utm_source=instagram", "utm_source=facebook").replace("utm_content=bio-", "utm_content=post-");
 /** Same text as on Instagram, with a real link instead of "Länk i bion" and at most two hashtags. */
 export function facebookText({ caption, link }) {
   const tags = (caption.match(/#[\p{L}\d_]+/gu) ?? []).slice(0, 2).join(" ");
   const body = caption.replace(/#[\p{L}\d_]+/gu, "").replace(/ ?Länk i bion\.?/g, "").replace(/[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n").trim();
-  return [body, `Här är länken: ${link.replace("utm_source=instagram", "utm_source=facebook").replace("utm_content=bio-", "utm_content=post-")}`, tags].filter(Boolean).join("\n\n");
+  return [body, link && `Här är länken: ${facebookLink(link)}`, tags].filter(Boolean).join("\n\n");
 }
 
 async function main() {
@@ -36,23 +37,42 @@ async function main() {
   const due = readdirSync(queue)
     .filter((d) => existsSync(join(queue, d, "post.json")))
     .map((d) => JSON.parse(readFileSync(join(queue, d, "post.json"), "utf8")))
-    .filter((p) => p.type === "reel" && p.date === today && (p.hour ?? 19) <= hour)
+    .filter((p) => p.date === today && (p.hour ?? 19) <= hour)
     .sort((a, b) => (a.hour ?? 19) - (b.hour ?? 19));
-  if (!flag("--check") && !due.length) return console.log(`Facebook: no Reel due on ${today} at ${hour}:00.`);
+  if (!flag("--check") && !due.length) return console.log(`Facebook: nothing due on ${today} at ${hour}:00.`);
   if (flag("--dry-run")) return due.forEach((p) => console.log(`Would publish ${p.id} on Facebook:\n${facebookText(p)}`));
 
   const page = await api("GET", FB_PAGE, { fields: "name,access_token" });
   if (!page.access_token) throw new Error("the key gives no access to the page");
   token = page.access_token;
-  const live = (await api("GET", `${FB_PAGE}/video_reels`, { fields: "description", limit: "25" })).data;
-  if (flag("--check")) return console.log(`Key works for the Facebook page ${page.name}: ${live.length} Reels readable. Nothing was published.`);
+  const reels = (await api("GET", `${FB_PAGE}/video_reels`, { fields: "description", limit: "25" })).data.map((v) => v.description ?? "");
+  const posts = (await api("GET", `${FB_PAGE}/posts`, { fields: "message", limit: "25" })).data.map((p) => p.message ?? "");
+  const flat = (s) => s.replace(/\s+/g, " ").trim();
+  /** The link is unique per post, and still there if Facebook changes the spacing. */
+  const isLive = (p) => [...reels, ...posts].some((t) => (p.link && t.includes(facebookLink(p.link))) || flat(t) === flat(facebookText(p)));
+  if (flag("--check")) {
+    console.log(`Key works for the Facebook page ${page.name}: ${reels.length} Reels and ${posts.length} posts readable. Nothing was published.`);
+    return due.forEach((p) => console.log(`${p.id}: ${isLive(p) ? "already on Facebook" : "not on Facebook yet"}`));
+  }
 
   for (const post of due) {
-    if (!post.link) throw new Error(`${post.id}: no link in post.json`);
+    const says = JSON.stringify([post.caption, post.images?.at(-1).alt]);
+    if (/länk i bion/i.test(says) && !(post.link && post.facebook)) throw new Error(`${post.id}: no link or no Facebook version in post.json`);
     const description = facebookText(post);
-    if (live.some((v) => v.description?.trim() === description)) { console.log(`${post.id} is already on Facebook, skipped.`); continue; }
+    if (isLive(post)) { console.log(`${post.id} is already on Facebook, skipped.`); continue; }
+    if (post.type === "pictures") {
+      const media = {};
+      const images = [...post.images.slice(0, post.facebook ? -1 : undefined), ...(post.facebook ? [post.facebook] : [])];
+      for (const [i, { file, alt }] of images.entries()) {
+        const { id } = await api("POST", `${FB_PAGE}/photos`, { url: `${MEDIA_BASE}/${post.id}/${file}`, published: "false", alt_text_custom: alt });
+        media[`attached_media[${i}]`] = JSON.stringify({ media_fbid: id });
+      }
+      const { id } = await api("POST", `${FB_PAGE}/feed`, { message: description, ...media });
+      console.log(`${post.id} published on Facebook: https://www.facebook.com/${id}`);
+      continue;
+    }
     const { video_id } = await api("POST", `${FB_PAGE}/video_reels`, { upload_phase: "start" });
-    await send("upload", `${FB_UPLOAD}/${video_id}`, { method: "POST", headers: { Authorization: `OAuth ${token}`, file_url: `${MEDIA_BASE}/${post.id}/${post.video}` } });
+    await send("upload", `${FB_UPLOAD}/${video_id}`, { method: "POST", headers: { Authorization: `OAuth ${token}`, file_url: `${MEDIA_BASE}/${post.id}/${post.facebook ?? post.video}` } });
     await api("POST", `${FB_PAGE}/video_reels`, { upload_phase: "finish", video_id, video_state: "PUBLISHED", description, ...(post.ai && { is_ai_generated: "true" }) });
     for (let n = 0; ; n++) {
       const { status } = await api("GET", video_id, { fields: "status" });

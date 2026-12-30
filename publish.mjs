@@ -1,17 +1,16 @@
 #!/usr/bin/env node
 /*
- * Publishes today's queued posts whose hour has come (post.hour, Swedish time, 19 if not given) on Instagram through Meta's API. Safe to run twice: a post whose caption is already live is skipped.
+ * Publishes today's queued posts whose hour has come (post.hour, Swedish time, 19 if not given), and yesterday's if they are missing, on Instagram through Meta's API. Safe to run twice: a post whose text starts like one that is live is skipped.
  *   IG_TOKEN=… MEDIA_BASE=https://… node publish.mjs <queue dir> [--dry-run | --check]
  * --check rehearses: right account, and Instagram accepts the files of every post still to come (FROM/TO=YYYY-MM-DD: only those). It never publishes.
  * IG_TOKEN is a secret: never print it, never write it to a file in the repo.
  */
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import { answer, each, inOrder, isDue, publishOnce, today, hour } from "./meta.mjs";
 
 const { IG_TOKEN, MEDIA_BASE, IG_ACCOUNT = "foraldradagar.se", IG_API = "https://graph.facebook.com/v27.0", POLL_MS = "15000" } = process.env;
 const [queue] = process.argv.slice(2);
-const today = process.env.TODAY ?? new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" });
-const hour = Number(process.env.HOUR ?? new Date().toLocaleString("en-GB", { timeZone: "Europe/Stockholm", hour: "2-digit", hour12: false }));
 
 async function api(method, path, params = {}) {
   const body = new URLSearchParams(params);
@@ -20,9 +19,7 @@ async function api(method, path, params = {}) {
     headers: { Authorization: `Bearer ${IG_TOKEN}` },
     ...(method === "POST" && { body }),
   });
-  const json = await res.json();
-  if (!res.ok || json.error) throw new Error(`${method} ${path}: ${json.error?.message ?? res.status}`);
-  return json;
+  return answer(`${method} ${path}`, res);
 }
 
 async function account() {
@@ -31,7 +28,15 @@ async function account() {
   if (!found) throw new Error(`token does not reach ${IG_ACCOUNT}`);
   return found.id;
 }
+/** The newest posts. The account has posts, so an empty answer is a fault and must not be read as "nothing is out". */
 const recent = async (ig) => (await api("GET", `${ig}/media`, { fields: "caption", limit: "25" })).data;
+/** The start is enough, so that a typo corrected on Instagram further down does not make the post go out again. No two posts in the queue may start alike; test.mjs checks that. */
+const start = (caption = "") => caption.replace(/\s+/g, " ").trim().slice(0, 100);
+const isLive = async (ig, post) => {
+  const live = await recent(ig);
+  if (!live?.length) throw new Error("Instagram shows no posts at all, so nothing is published");
+  return live.some((m) => start(m.caption) === start(post.caption));
+};
 
 /** Uploads a post to a container that is ready to publish. Nothing is visible until media_publish; unused containers expire in 24 h. */
 async function prepare(ig, post) {
@@ -74,7 +79,7 @@ if (process.argv.includes("--check")) {
   process.exit(0);
 }
 
-const due = queued.filter((p) => p.date === today && (p.hour ?? 19) <= hour).sort((a, b) => (a.hour ?? 19) - (b.hour ?? 19));
+const due = queued.filter(isDue).sort(inOrder);
 if (!due.length) {
   console.log(`Nothing due on ${today} at ${hour}:00.`);
   process.exit(0);
@@ -85,15 +90,13 @@ if (process.argv.includes("--dry-run")) {
 }
 
 const ig = await account();
-const live = await recent(ig);
-
-for (const post of due) {
-  if (live.some((m) => m.caption?.trim() === post.caption.trim())) {
-    console.log(`${post.id} is already live, skipped.`);
-    continue;
-  }
-  const id = await prepare(ig, post);
-  const { id: mediaId } = await api("POST", `${ig}/media_publish`, { creation_id: id });
-  const { permalink } = await api("GET", mediaId, { fields: "permalink" });
-  console.log(`${post.id} published: ${permalink}`);
-}
+await each(due, "Instagram", async (post) => {
+  if (await isLive(ig, post)) return console.log(`${post.id} is already live, skipped.`);
+  const container = await prepare(ig, post);
+  if (await isLive(ig, post)) return console.log(`${post.id} went live meanwhile, skipped.`);
+  const isOut = async () => (await api("GET", container, { fields: "status_code" })).status_code === "PUBLISHED" || isLive(ig, post);
+  const done = await publishOnce(post.id, () => api("POST", `${ig}/media_publish`, { creation_id: container }), isOut);
+  if (!done) return;
+  const { permalink } = await api("GET", done.id, { fields: "permalink" }).catch(() => ({}));
+  console.log(`${post.id} published: ${permalink ?? done.id}`);
+});
